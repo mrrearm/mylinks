@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mr Rearm - Shake Your Mind!</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Orbitron', 'Courier New', monospace;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+            color: #00ffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Animated background grid */
+        .grid-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(cyan 1px, transparent 1px),
+                linear-gradient(90deg, cyan 1px, transparent 1px);
+            background-size: 50px 50px;
+            opacity: 0.1;
+            animation: gridMove 20s linear infinite;
+            z-index: -2;
+        }
+
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        /* Floating particles */
+        .particle {
+            position: fixed;
+            width: 4px;
+            height: 4px;
+            background: #00ffff;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .particle:nth-child(odd) {
+            box-shadow: 0 0 10px #00ffff;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+            position: relative;
+        }
+
+        .title {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: 700;
+            text-shadow: 0 0 20px #00ffff;
+            margin-bottom: 10px;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        .subtitle {
+            font-size: clamp(1.2rem, 2.5vw, 1.8rem);
+            color: #66ccff;
+            text-shadow: 0 0 10px #66ccff;
+            margin-bottom: 30px;
+        }
+
+        .tagline {
+            font-size: clamp(1rem, 2vw, 1.3rem);
+            color: #99ddff;
+            font-style: italic;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 20px #00ffff, 0 0 30px #00ffff; }
+            to { text-shadow: 0 0 30px #00ffff, 0 0 40px #0088cc; }
+        }
+
+        .social-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-top: 40px;
+        }
+
+        .social-card {
+            background: rgba(0, 255, 255, 0.05);
+            border: 2px solid #00ffff;
+            border-radius: 15px;
+            padding: 25px;
+            text-decoration: none;
+            color: #00ffff;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .social-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent 30%, rgba(0, 255, 255, 0.1) 50%, transparent 70%);
+            transform: rotate(45deg);
+            transition: all 0.6s ease;
+            opacity: 0;
+        }
+
+        .social-card:hover::before {
+            animation: shimmer 0.6s ease-in-out;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); opacity: 0; }
+        }
+
+        .social-card:hover {
+            transform: translateY(-10px) scale(1.05);
+            box-shadow: 0 15px 40px rgba(0, 255, 255, 0.3);
+            border-color: #66ffcc;
+        }
+
+        .social-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .social-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(45deg, #00ffff, #0088cc);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-size: 24px;
+            font-weight: bold;
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.5);
+        }
+
+        .social-name {
+            font-size: 1.4rem;
+            font-weight: 600;
+            text-shadow: 0 0 10px #00ffff;
+        }
+
+        .social-description {
+            font-size: 0.9rem;
+            color: #99ddff;
+            opacity: 0.8;
+        }
+
+        /* Glowing orbs */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(1px);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .orb1 {
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(0, 255, 255, 0.1) 0%, transparent 70%);
+            top: 10%;
+            right: 10%;
+            animation: float 15s ease-in-out infinite;
+        }
+
+        .orb2 {
+            width: 150px;
+            height: 150px;
+            background: radial-gradient(circle, rgba(102, 204, 255, 0.1) 0%, transparent 70%);
+            bottom: 20%;
+            left: 15%;
+            animation: float 20s ease-in-out infinite reverse;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            33% { transform: translateY(-30px) rotate(120deg); }
+            66% { transform: translateY(20px) rotate(240deg); }
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .container { padding: 30px 15px; }
+            .social-grid { grid-template-columns: 1fr; gap: 20px; }
+            .social-card { padding: 20px; }
+            .header { margin-bottom: 40px; }
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(45deg, #00ffff, #0088cc);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(45deg, #66ffcc, #00aadd);
+        }
+    </style>
+</head>
+<body>
+    <div class="grid-background"></div>
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+
+    <div class="container">
+        <div class="header">
+            <h1 class="title">Mr Rearm</h1>
+            <h2 class="subtitle">Shake Your Mind!</h2>
+            <p class="tagline">Vieni a trovarmi sui miei social</p>
+        </div>
+
+        <div class="social-grid">
+            <a href="https://www.mrrearm.it" class="social-card" target="_blank">
+                <div class="social-header">
+                    <div class="social-icon">🌐</div>
+                    <div class="social-name">Sito Web</div>
+                </div>
+                <div class="social-description">Il mio portfolio e blog personale</div>
+            </a>
+
+            <a href="https://github.com/mrrearm" class="social-card" target="_blank">
+                <div class="social-header">
+                    <div class="social-icon">💻</div>
+                    <div class="social-name">GitHub</div>
+                </div>
+                <div class="social-description">I miei progetti open source</div>
+            </a>
+
+            <a href="https://instagram.com/mrrearm" class="social-card" target="_blank">
+                <div class="social-header">
+                    <div class="social-icon">📸</div>
+                    <div class="social-name">Instagram</div>
+                </div>
+                <div class="social-description">Foto e momenti della mia vita</div>
+            </a>
+
+            <a href="https://facebook.com/mrrearm" class="social-card" target="_blank">
+                <div class="social-header">
+                    <div class="social-icon">👥</div>
+                    <div class="social-name">Facebook</div>
+                </div>
+                <div class="social-description">Aggiornamenti e community</div>
+            </a>
+
+            <a href="https://x.com/RayRearm" class="social-card" target="_blank">
+                <div class="social-header">
+                    <div class="social-icon">🐦</div>
+                    <div class="social-name">X (Twitter)</div>
+                </div>
+                <div class="social-description">Pensieri rapidi e news tech</div>
+            </a>
+
+            <a href="https://youtube.com/user/RayRearm" class="social-card" target="_blank">
+                <div class="social-header">
+                    <div class="social-icon">🎬</div>
+                    <div class="social-name">YouTube</div>
+                </div>
+                <div class="social-description">Video tutorial e contenuti tech</div>
+            </a>
+
+            <a href="https://www.tiktok.com/@raydrearm?_t=ZN-8yguiKDCftm&_r=1" class="social-card" target="_blank">
+                <div class="social-header">
+                    <div class="social-icon">🎵</div>
+                    <div class="social-name">TikTok</div>
+                </div>
+                <div class="social-description">Video brevi e creativi</div>
+            </a>
+
+            <a href="https://t.me/mondotek" class="social-card" target="_blank">
+                <div class="social-header">
+                    <div class="social-icon">✈️</div>
+                    <div class="social-name">Telegram</div>
+                </div>
+                <div class="social-description">Canale Mondotek per tech news</div>
+            </a>
+
+            <a href="https://ko-fi.com/mrrearm" class="social-card" target="_blank">
+                <div class="social-header">
+                    <div class="social-icon">☕</div>
+                    <div class="social-name">Ko-fi</div>
+                </div>
+                <div class="social-description">Supporta il mio lavoro</div>
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // Create floating particles
+        function createParticle() {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = Math.random() * 100 + 'vw';
+            particle.style.top = '100vh';
+            particle.style.animationDuration = (Math.random() * 3 + 2) + 's';
+            particle.style.opacity = Math.random();
+            document.body.appendChild(particle);
+
+            // Animate particle
+            const animation = particle.animate([
+                { transform: 'translateY(0) rotate(0deg)', opacity: particle.style.opacity },
+                { transform: 'translateY(-100vh) rotate(360deg)', opacity: 0 }
+            ], {
+                duration: parseFloat(particle.style.animationDuration) * 1000,
+                easing: 'linear'
+            });
+
+            animation.onfinish = () => particle.remove();
+        }
+
+        // Create particles at intervals
+        setInterval(createParticle, 300);
+
+        // Add interactive glow effect on mouse move
+        document.addEventListener('mousemove', (e) => {
+            const cursor = document.createElement('div');
+            cursor.style.position = 'fixed';
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+            cursor.style.width = '20px';
+            cursor.style.height = '20px';
+            cursor.style.background = 'radial-gradient(circle, rgba(0, 255, 255, 0.3) 0%, transparent 70%)';
+            cursor.style.borderRadius = '50%';
+            cursor.style.pointerEvents = 'none';
+            cursor.style.zIndex = '1000';
+            document.body.appendChild(cursor);
+
+            setTimeout(() => cursor.remove(), 500);
+
+            cursor.animate([
+                { transform: 'scale(0)', opacity: 1 },
+                { transform: 'scale(1)', opacity: 0 }
+            ], {
+                duration: 500,
+                easing: 'ease-out'
+            });
+        });
+
+        // Add pulse effect to social cards on load
+        window.addEventListener('load', () => {
+            const cards = document.querySelectorAll('.social-card');
+            cards.forEach((card, index) => {
+                setTimeout(() => {
+                    card.style.animation = 'pulse 0.6s ease-out';
+                }, index * 100);
+            });
+        });
+
+        // Add pulse keyframes
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes pulse {
+                0% { transform: scale(0.8); opacity: 0; }
+                50% { transform: scale(1.05); }
+                100% { transform: scale(1); opacity: 1; }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
